@@ -1,0 +1,532 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "enzyme-kinetics",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "Enzyme kinetics (Michaelis–Menten)",
+    "zh-TW": "酵素動力學（Michaelis–Menten）"
+  },
+  "summary": {
+    "en": "Initial velocities to Km and Vmax: fits the Michaelis–Menten curve directly (no linear transformation), gives both constants with their intervals, and draws the curve with the points.",
+    "zh-TW": "從初速度求 Km 與 Vmax：直接擬合 Michaelis–Menten 曲線（不經線性轉換），給出兩個常數與其信賴區間，並連同資料點繪圖。"
+  },
+  "goes_in": {
+    "en": "Initial velocities against substrate concentration, one row per measurement.",
+    "zh-TW": "初速度對受質濃度表，每次測量一列。"
+  },
+  "tags": [
+    "enzyme kinetics",
+    "Michaelis–Menten"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "Km and Vmax",
+    "zh-TW": "Km 與 Vmax"
+  },
+  "card_tags": {
+    "en": [
+      "Curve fitting"
+    ],
+    "zh-TW": [
+      "曲線擬合"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:velocities.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "",
+          "infer_schema_rows": 100
+        },
+        "name": "Read the velocities",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "fit",
+        "kind": "statistic.nonlinear_regression",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "x": "Substrate_mM",
+          "y": "Velocity",
+          "model": "Michaelis–Menten",
+          "initial": "",
+          "confidence": 0.95,
+          "points": 200,
+          "spacing": "linear",
+          "x_min": "",
+          "x_max": "",
+          "missing": "refuse"
+        },
+        "name": "Fit Michaelis–Menten",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "parameters",
+            "name": "Parameters",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "fit",
+            "name": "Fit",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "curve",
+            "name": "Curve",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "statistic.model",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "curve",
+        "kind": "plot.curve",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "x": "Substrate_mM",
+          "value": "Velocity",
+          "group": "",
+          "model": "michaelis_menten",
+          "band": true,
+          "level": 0.95,
+          "log_x": false,
+          "points": true,
+          "missing": "refuse"
+        },
+        "name": "Velocity against substrate",
+        "x": 980,
+        "y": 993,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Rows with an x and a value"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 1430,
+        "y": 993,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-fit",
+        "from": "columns",
+        "to": "fit",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "columns-curve",
+        "from": "columns",
+        "to": "curve",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "curve-edit",
+        "from": "curve",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "Fit the curve to the velocities themselves, not to a straight-line transformation such as Lineweaver–Burk, which gives the points at low substrate far too much weight. Use initial velocities, taken while less than about a tenth of the substrate is used.",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your velocities",
+        "description": "One row per measurement: the substrate concentration and the initial velocity.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "Only if your columns are not called Substrate_mM and Velocity: write your name for each. Leave empty otherwise.",
+        "section": "columns"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "Renames your columns to the names that the next steps expect. Check that each column is matched before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "fit",
+          "title": "Check Km and Vmax",
+          "description": "Fits the Michaelis–Menten equation and reports Km and Vmax.",
+          "preview": {
+            "node": "fit",
+            "port": "parameters"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Reaction rate curve",
+          "description": "Shows the final figure. Click any part of it to change its color, text or size, then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "johnson2011",
+        "item": {
+          "type": "article-journal",
+          "title": "The original Michaelis constant: translation of the 1913 Michaelis–Menten paper",
+          "author": [
+            {
+              "family": "Johnson",
+              "given": "Kenneth A."
+            },
+            {
+              "family": "Goody",
+              "given": "Roger S."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2011
+              ]
+            ]
+          },
+          "container-title": "Biochemistry",
+          "DOI": "10.1021/bi201284u",
+          "volume": "50",
+          "page": "8264-8269"
+        },
+        "nodes": [
+          "fit"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "edit": "調整圖表",
+        "read": "讀取反應速率",
+        "columns": "對應你的欄位名稱",
+        "fit": "擬合 Michaelis–Menten",
+        "curve": "速率對受質濃度"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的反應速率",
+          "description": "每次測量一列：受質濃度與初速率。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "只有在你的欄位名稱不是 Substrate_mM 與 Velocity 時才需要填：為每個欄位寫上你的名稱。否則請留空。"
+        }
+      },
+      "notes": {
+        "note-1": "直接用速率本身擬合曲線，不要用 Lineweaver–Burk 之類的直線轉換，那會讓低受質濃度的點權重過大。請使用初速率，也就是受質用掉不到約十分之一時測得的速率。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "把你的欄位改成後續步驟需要的名稱。接受前請確認每個欄位都對應正確。"
+        },
+        "fit": {
+          "title": "確認 Km 與 Vmax",
+          "description": "以 Michaelis–Menten 方程式擬合，並算出 Km 與 Vmax。"
+        },
+        "result": {
+          "title": "反應速率曲線",
+          "description": "顯示最終圖表。點選圖表上的任何部分即可調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "velocities.csv",
+      "path": "templates/enzyme-kinetics/1.0.0/data/velocities.csv",
+      "sha256": "a19961bf4b2076989c8c890737aa21fb0e488f7ad4e9ad9467edf25d97681c69",
+      "size": 235
+    }
+  ]
+}

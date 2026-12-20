@@ -1,0 +1,13 @@
+Lane,Group,Target,Loading,TotalProtein
+1,Control,1116,1068,4906
+2,Control,901,967,4689
+3,Control,980,1239,5719
+4,Control,1124,1115,5812
+5,Treated 1,2292,1156,6024
+6,Treated 1,1452,842,3991
+7,Treated 1,1152,602,2896
+8,Treated 1,1407,733,3467
+9,Treated 2,439,882,4193
+10,Treated 2,601,1097,5319
+11,Treated 2,545,1128,5004
+12,Treated 2,405,792,4366

@@ -1,0 +1,688 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "qpcr-ddct",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "qPCR relative expression (ΔΔCq)",
+    "zh-TW": "qPCR 相對表現量（ΔΔCq）"
+  },
+  "summary": {
+    "en": "From a plate's Cq values to fold change: drops wells that did not amplify, averages technical replicates, takes ΔCq against the reference genes, ΔΔCq against the control group, and shows the fold change with a comparison to the control.",
+    "zh-TW": "從 qPCR 的 Cq 值算出倍數變化：去除未擴增的孔、平均技術重複、計算相對於內部對照基因的 ΔCq 與相對於對照組的 ΔΔCq，並顯示倍數變化與對照組的比較。"
+  },
+  "goes_in": {
+    "en": "A plate export with one row per well: Sample, Group, Gene and Cq.",
+    "zh-TW": "一孔一列的 qPCR 匯出表：Sample、Group、Gene 與 Cq。"
+  },
+  "tags": [
+    "qpcr",
+    "gene expression"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "Fold change",
+    "zh-TW": "倍數變化"
+  },
+  "card_tags": {
+    "en": [
+      "Gene expression"
+    ],
+    "zh-TW": [
+      "基因表現"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:cq.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "Undetermined",
+          "infer_schema_rows": 100
+        },
+        "name": "Read the plate export",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "expr",
+        "kind": "table.relative_expression",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "sample_column": "Sample",
+          "group_column": "Group",
+          "gene_column": "Gene",
+          "cq_column": "Cq",
+          "reference_genes": "GAPDH",
+          "control": "Control",
+          "efficiency_from": "per gene",
+          "efficiency": {},
+          "efficiency_column": ""
+        },
+        "name": "Relative expression (ΔΔCq)",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "pairwise",
+        "kind": "statistic.pairwise",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "layout": "group column",
+          "group": "Group",
+          "value": "log2 Fold",
+          "columns": "",
+          "groups": "",
+          "method": "Dunnett",
+          "subject": "",
+          "pairs": [
+            [
+              "Drug A",
+              "Control"
+            ],
+            [
+              "Drug B",
+              "Control"
+            ]
+          ],
+          "alternative": "two-sided",
+          "correction": "holm",
+          "confidence": 0.95,
+          "zero_method": "wilcox",
+          "permutations": 10000,
+          "seed": 0,
+          "missing": "refuse"
+        },
+        "name": "Compare with the control",
+        "x": 1430,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "comparisons",
+            "name": "Comparisons",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "bar",
+        "kind": "plot.bar",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "layout": "group column",
+          "group": "Group",
+          "value": "Fold",
+          "columns": "",
+          "groups": "",
+          "cluster": "",
+          "error": "sem",
+          "ci_level": 0.95,
+          "points": true,
+          "seed": 0,
+          "labels": "stars",
+          "show_ns": false,
+          "missing": "refuse"
+        },
+        "name": "Relative expression",
+        "x": 1430,
+        "y": 1185,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Values to summarise and draw"
+          },
+          {
+            "id": "comparisons",
+            "name": "comparisons",
+            "type": "statistic.result",
+            "required": false,
+            "multi": false,
+            "description": "Pairwise comparisons for brackets"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 1880,
+        "y": 1185,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-expr",
+        "from": "columns",
+        "to": "expr",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "expr-pairwise",
+        "from": "expr",
+        "to": "pairwise",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "expr-bar",
+        "from": "expr",
+        "to": "bar",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "bar-edit",
+        "from": "bar",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "Relative expression drops wells with no Cq (Undetermined), averages the technical wells, and takes ΔCq against the reference genes, ΔΔCq against the control group and the fold change. Methods choices labs disagree on: how many reference genes, and whether to test on the log scale (log2 Fold, as here: −ΔΔCq, still right with efficiencies) or the fold change itself. With more than one target gene, compare each gene on its own (filter the rows first).",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your plate export",
+        "description": "One row per well: Sample, Group, Gene and Cq. Wells with no amplification may say Undetermined.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "Only if your columns are not called Sample, Group, Gene and Cq: write your name for each. Leave empty otherwise.",
+        "section": "columns"
+      },
+      {
+        "node": "expr",
+        "param": "reference_genes",
+        "label": "Reference genes",
+        "description": "Your housekeeping gene, or several separated by commas (their Cq values are averaged). Our example uses GAPDH; every other gene in the table is a target.",
+        "section": "expression"
+      },
+      {
+        "node": "expr",
+        "param": "control",
+        "label": "Control group",
+        "description": "The group every other group is compared with (its mean ΔΔCq is 0, its fold 1).",
+        "section": "expression"
+      },
+      {
+        "node": "expr",
+        "param": "efficiency",
+        "label": "Primer efficiencies",
+        "description": "One row for each gene in your table. Leave a gene blank for perfect doubling (2^−ΔΔCq, Livak). With efficiencies measured from a dilution series (between 1 and 2.5), fill them in: the fold is then the Pfaffl ratio.",
+        "section": "expression"
+      },
+      {
+        "node": "pairwise",
+        "param": "pairs",
+        "label": "Comparisons with the control",
+        "description": "Dunnett compares each group with the control you name here: every pair must end in the same group, and that group must be the Control group above (if you change one, change the other). Leave empty to use the first group of your table.",
+        "section": "pairs"
+      },
+      {
+        "node": "pairwise",
+        "param": "method",
+        "label": "Test against the control",
+        "description": "Dunnett compares each group with the control; Tukey HSD compares every pair.",
+        "section": "pairs"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "Renames your columns to the names that the next steps expect. Check that each column is matched before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "expression",
+          "title": "Calculate relative expression",
+          "description": "Averages the technical replicates, then calculates ΔCq against the reference genes and ΔΔCq against the control group.",
+          "preview": {
+            "node": "expr",
+            "port": "table"
+          }
+        },
+        {
+          "id": "pairs",
+          "title": "Compare groups",
+          "description": "Tests each group against the control group on the log2 fold change.",
+          "preview": {
+            "node": "pairwise",
+            "port": "comparisons"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Fold change by group",
+          "description": "Shows the final figure. Click any part of it to change its color, text or size, then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        },
+        {
+          "node": "expr",
+          "param": "reference_genes",
+          "section": "expression"
+        },
+        {
+          "node": "expr",
+          "param": "control",
+          "section": "expression"
+        },
+        {
+          "node": "expr",
+          "param": "efficiency",
+          "section": "expression"
+        },
+        {
+          "node": "pairwise",
+          "param": "pairs",
+          "section": "pairs"
+        },
+        {
+          "node": "pairwise",
+          "param": "method",
+          "section": "pairs"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "livak2001",
+        "item": {
+          "type": "article-journal",
+          "title": "Analysis of relative gene expression data using real-time quantitative PCR and the 2(-Delta Delta C(T)) Method",
+          "author": [
+            {
+              "family": "Livak",
+              "given": "Kenneth J."
+            },
+            {
+              "family": "Schmittgen",
+              "given": "Thomas D."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2001
+              ]
+            ]
+          },
+          "container-title": "Methods",
+          "DOI": "10.1006/meth.2001.1262",
+          "volume": "25",
+          "page": "402-408"
+        },
+        "nodes": [
+          "expr"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "edit": "調整圖表",
+        "read": "讀取儀器匯出檔",
+        "columns": "對應你的欄位名稱",
+        "expr": "相對表現量（ΔΔCq）",
+        "pairwise": "與對照組比較",
+        "bar": "相對表現量"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的儀器匯出檔",
+          "description": "一孔一列：Sample、Group、Gene 與 Cq。沒有擴增的孔可能標示為 Undetermined。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "只有在你的欄位名稱不是 Sample、Group、Gene 與 Cq 時才需要填：為每個欄位寫上你的名稱。否則請留空。"
+        },
+        "expr:reference_genes": {
+          "label": "內部對照基因",
+          "description": "你的管家基因，或以逗號分隔的多個基因（會平均它們的 Cq 值）。範例使用 GAPDH；表格中其他每個基因都是目標基因。"
+        },
+        "expr:control": {
+          "label": "對照組",
+          "description": "其他每一組都與它比較的組別（它的平均 ΔΔCq 為 0，倍數變化為 1）。"
+        },
+        "expr:efficiency": {
+          "label": "引子效率",
+          "description": "表格中每個基因一列。留白表示完美倍增（2^−ΔΔCq，Livak 法）。若以稀釋系列測得效率（介於 1 與 2.5），請填入：倍數變化即為 Pfaffl 比值。"
+        },
+        "pairwise:pairs": {
+          "label": "與對照組的比較",
+          "description": "Dunnett 把每一組與這裡指定的對照組比較：每一對的後者都必須是同一組，而且必須是上面的「對照組」（改其中一個時，另一個也要改）。留空則使用表格中的第一組。"
+        },
+        "pairwise:method": {
+          "label": "與對照組的檢定",
+          "description": "Dunnett 把每一組與對照組比較；Tukey HSD 比較每一對組別。"
+        }
+      },
+      "notes": {
+        "note-1": "「相對表現量」會去除沒有 Cq 的孔（Undetermined）、平均技術重複孔，並計算相對於內部對照基因的 ΔCq、相對於對照組的 ΔΔCq 與倍數變化。各實驗室看法不一的方法選擇：要用幾個內部對照基因，以及要在對數尺度上檢定（如這裡的 log2 Fold，即 −ΔΔCq，有效率校正時也正確）還是倍數變化本身。若有多個目標基因，請各基因分開比較（先篩選列）。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "把你的欄位改成後續步驟需要的名稱。接受前請確認每個欄位都對應正確。"
+        },
+        "expression": {
+          "title": "計算相對表現量",
+          "description": "先平均技術重複，再計算相對於內部對照基因的 ΔCq 與相對於對照組的 ΔΔCq。"
+        },
+        "pairs": {
+          "title": "比較組別",
+          "description": "以 log2 倍數變化檢定各組與對照組的差異。"
+        },
+        "result": {
+          "title": "各組的相對倍數變化",
+          "description": "顯示最終圖表。點選圖表上的任何部分即可調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "cq.csv",
+      "path": "templates/qpcr-ddct/1.0.0/data/cq.csv",
+      "sha256": "ffc017c112289cc2b68d1fd8f10474cea3948c01f9e2a3d00015715199c098e6",
+      "size": 1401
+    }
+  ]
+}

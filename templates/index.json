@@ -1,0 +1,496 @@
+{
+  "format": "bourn.template-catalogue",
+  "schema": 1,
+  "templates": {
+    "dose-response-ic50": {
+      "title": {
+        "en": "Dose-response and IC50",
+        "zh-TW": "劑量反應與 IC50"
+      },
+      "summary": {
+        "en": "A viability plate to an IC50: subtracts the blank wells, scales to the vehicle wells as 100 %, fits a four-parameter logistic curve and draws it with the points.",
+        "zh-TW": "從細胞存活率盤到 IC50：扣除空白孔、以溶劑對照孔為 100 %、擬合四參數邏輯曲線並連同資料點畫出。"
+      },
+      "goes_in": {
+        "en": "A plate read: Type (blank, vehicle, treated), dose and signal, one row per well.",
+        "zh-TW": "盤讀值表，每孔一列：類型（blank、vehicle、treated）、劑量與訊號。"
+      },
+      "tags": [
+        "dose-response",
+        "IC50",
+        "viability"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/dose-response-ic50/1.0.0.json",
+          "sha256": "20372569d004c69c06f937f3d8ee9254f2df5e6751847d4710f339bb9ee095d5",
+          "size": 18235,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "enzyme-kinetics": {
+      "title": {
+        "en": "Enzyme kinetics (Michaelis–Menten)",
+        "zh-TW": "酵素動力學（Michaelis–Menten）"
+      },
+      "summary": {
+        "en": "Initial velocities to Km and Vmax: fits the Michaelis–Menten curve directly (no linear transformation), gives both constants with their intervals, and draws the curve with the points.",
+        "zh-TW": "從初速度求 Km 與 Vmax：直接擬合 Michaelis–Menten 曲線（不經線性轉換），給出兩個常數與其信賴區間，並連同資料點繪圖。"
+      },
+      "goes_in": {
+        "en": "Initial velocities against substrate concentration, one row per measurement.",
+        "zh-TW": "初速度對受質濃度表，每次測量一列。"
+      },
+      "tags": [
+        "enzyme kinetics",
+        "Michaelis–Menten"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/enzyme-kinetics/1.0.0.json",
+          "sha256": "bee24f228f3194b28cabb6d1aa7c5537ddbbc943141b1b666fa880b822c93d93",
+          "size": 13940,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "group-comparison": {
+      "title": {
+        "en": "Compare groups",
+        "zh-TW": "比較組別"
+      },
+      "summary": {
+        "en": "Tests whether groups differ, and draws every measurement: normality check, one-way ANOVA (or Kruskal–Wallis), pairwise comparisons, and a dot plot with the comparisons marked.",
+        "zh-TW": "檢定各組是否不同並畫出每一筆測量：常態性檢查、單因子變異數分析（或 Kruskal–Wallis）、兩兩比較，以及標出比較結果的點圖。"
+      },
+      "goes_in": {
+        "en": "A table with a group column and a value column, one row per measurement.",
+        "zh-TW": "含組別欄與數值欄的表格，每筆測量一列。"
+      },
+      "tags": [
+        "statistics",
+        "figure"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/group-comparison/1.0.0.json",
+          "sha256": "40f0c83a22ab40b75ceab76deca67bd0cf2e130c5377b6a9b5c44d0e6ba7591b",
+          "size": 20924,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "growth-curve-mixed": {
+      "title": {
+        "en": "Time course with repeated measures",
+        "zh-TW": "重複測量的時間序列"
+      },
+      "summary": {
+        "en": "Growth over time in several groups, measured again and again in the same cultures: a mixed-effects model with a level for each culture, and the mean curve of each group with its error.",
+        "zh-TW": "數個組別的生長隨時間變化（同一批培養重複測量）：每個培養有自己起點的混合效應模型，以及各組平均曲線與誤差。"
+      },
+      "goes_in": {
+        "en": "A time course: culture or subject, group, time and value, one row per reading.",
+        "zh-TW": "時間序列表，每筆讀值一列：培養或受試者、組別、時間與數值。"
+      },
+      "tags": [
+        "growth curve",
+        "repeated measures",
+        "mixed model"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/growth-curve-mixed/1.0.0.json",
+          "sha256": "20335219fff9a73c0d4d6b32a8857171f6474b8e2658085b42c6c47baaecc766",
+          "size": 16235,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "qpcr-ddct": {
+      "title": {
+        "en": "qPCR relative expression (ΔΔCq)",
+        "zh-TW": "qPCR 相對表現量（ΔΔCq）"
+      },
+      "summary": {
+        "en": "From a plate's Cq values to fold change: drops wells that did not amplify, averages technical replicates, takes ΔCq against the reference genes, ΔΔCq against the control group, and shows the fold change with a comparison to the control.",
+        "zh-TW": "從 qPCR 的 Cq 值算出倍數變化：去除未擴增的孔、平均技術重複、計算相對於內部對照基因的 ΔCq 與相對於對照組的 ΔΔCq，並顯示倍數變化與對照組的比較。"
+      },
+      "goes_in": {
+        "en": "A plate export with one row per well: Sample, Group, Gene and Cq.",
+        "zh-TW": "一孔一列的 qPCR 匯出表：Sample、Group、Gene 與 Cq。"
+      },
+      "tags": [
+        "qpcr",
+        "gene expression"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/qpcr-ddct/1.0.0.json",
+          "sha256": "fc63dbb182d05a1f05e85e6eea6536d05353ad7adc903cce776c71f37ab56ca2",
+          "size": 20115,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "standard-curve": {
+      "title": {
+        "en": "Standard curve and sample quantification (ELISA)",
+        "zh-TW": "標準曲線與樣本定量（ELISA）"
+      },
+      "summary": {
+        "en": "Reads unknown samples off a standard curve: fits a four-parameter logistic curve to the standards, draws it, reads each sample's concentration back from its OD, multiplies by its dilution and marks samples outside the standards.",
+        "zh-TW": "由標準曲線推算未知樣本濃度：以標準品擬合四參數邏輯曲線並繪圖，依各樣本的 OD 反推濃度，再乘以稀釋倍數，並標出超出標準品範圍的樣本。"
+      },
+      "goes_in": {
+        "en": "A plate: Type (standard or unknown), standard concentration, dilution factor and OD, one row per well.",
+        "zh-TW": "盤讀值表，每孔一列：類型（standard 或 unknown）、標準品濃度、稀釋倍數與 OD。"
+      },
+      "tags": [
+        "ELISA",
+        "standard curve",
+        "quantification"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/standard-curve/1.0.0.json",
+          "sha256": "b382e56ceb3b0a42a4adf71d7138df4d587e95f138abb297f7480f795f8694fe",
+          "size": 17631,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "survival-km": {
+      "title": {
+        "en": "Survival curves (Kaplan–Meier)",
+        "zh-TW": "存活曲線（Kaplan–Meier）"
+      },
+      "summary": {
+        "en": "Time to event with censoring: Kaplan–Meier curves per group, the log-rank test between them, and the survival plot with censored animals marked.",
+        "zh-TW": "含設限資料的事件時間分析：各組的 Kaplan–Meier 曲線、組間 log-rank 檢定，以及標出設限個體的存活曲線圖。"
+      },
+      "goes_in": {
+        "en": "A follow-up table: time, event (1) or censored (0), and group, one row per animal or patient.",
+        "zh-TW": "追蹤表，每隻動物或每位病人一列：時間、事件（1）或設限（0）與組別。"
+      },
+      "tags": [
+        "survival",
+        "Kaplan–Meier"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/survival-km/1.0.0.json",
+          "sha256": "b4787c9b81b6ab247b6a852cece0253e25ed5b895e26423977baf764bcd994f2",
+          "size": 14909,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "western-blot-image": {
+      "title": {
+        "en": "Western blot from the image",
+        "zh-TW": "從影像做西方墨點分析"
+      },
+      "summary": {
+        "en": "A scanned blot to fold change: finds the lanes and bands, takes the background off, divides each lane's target band by its loading control, tests the groups against the control, and shows the fold change with the comparisons marked.",
+        "zh-TW": "從掃描的墨點到倍數變化：找出泳道與條帶、扣除背景，將每個泳道的目標條帶除以內部對照，檢定各組與對照組的差異，並顯示標出比較結果的倍數變化。"
+      },
+      "goes_in": {
+        "en": "A scanned membrane (TIFF) with the target and loading-control bands; you name each lane's group in the Western bands step.",
+        "zh-TW": "一張掃描的膜（TIFF），含目標與內部對照條帶；在「西方墨點條帶」步驟中填寫每個泳道的組別。"
+      },
+      "tags": [
+        "western blot",
+        "image",
+        "quantification"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.image",
+          "line": "0.12"
+        },
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/western-blot-image/1.0.0.json",
+          "sha256": "610522a88d68bd8c11b4cf3afdc829cec8213d307e88796603e986edc2375c60",
+          "size": 22639,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "western-densitometry": {
+      "title": {
+        "en": "Western blot densitometry",
+        "zh-TW": "西方墨點密度分析"
+      },
+      "summary": {
+        "en": "Band intensities to fold change: divides each lane's target band by its loading control (or total protein), tests the groups against the control, and shows the fold change with the comparisons marked.",
+        "zh-TW": "從條帶強度到倍數變化：將每個泳道的目標條帶除以內部對照（或總蛋白），檢定各組與對照組的差異，並顯示標出比較結果的倍數變化。"
+      },
+      "goes_in": {
+        "en": "Band intensities, one row per lane: group, target, loading control (and total protein).",
+        "zh-TW": "條帶強度表，每個泳道一列：組別、目標、內部對照（與總蛋白）。"
+      },
+      "tags": [
+        "western blot",
+        "quantification"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/western-densitometry/1.0.0.json",
+          "sha256": "cbd82b4227ad1f43555b7cb7b0b9e94035e60fd2c50d87d15e3d646a9051e53b",
+          "size": 22389,
+          "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    }
+  }
+}

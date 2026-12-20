@@ -1,0 +1,665 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "dose-response-ic50",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "Dose-response and IC50",
+    "zh-TW": "劑量反應與 IC50"
+  },
+  "summary": {
+    "en": "A viability plate to an IC50: subtracts the blank wells, scales to the vehicle wells as 100 %, fits a four-parameter logistic curve and draws it with the points.",
+    "zh-TW": "從細胞存活率盤到 IC50：扣除空白孔、以溶劑對照孔為 100 %、擬合四參數邏輯曲線並連同資料點畫出。"
+  },
+  "goes_in": {
+    "en": "A plate read: Type (blank, vehicle, treated), dose and signal, one row per well.",
+    "zh-TW": "盤讀值表，每孔一列：類型（blank、vehicle、treated）、劑量與訊號。"
+  },
+  "tags": [
+    "dose-response",
+    "IC50",
+    "viability"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "IC50",
+    "zh-TW": "半數抑制濃度"
+  },
+  "card_tags": {
+    "en": [
+      "Curve fitting"
+    ],
+    "zh-TW": [
+      "曲線擬合"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:plate.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "",
+          "infer_schema_rows": 100
+        },
+        "name": "Read the plate",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "treated",
+        "kind": "table.percent_of_control",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "value_column": "Signal",
+          "role_column": "Type",
+          "hundred": "vehicle",
+          "keep": "treated",
+          "blank": "blank",
+          "zero": "",
+          "output_column": "Viability"
+        },
+        "name": "Percent of the vehicle wells",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "fit",
+        "kind": "statistic.nonlinear_regression",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "x": "Dose_uM",
+          "y": "Viability",
+          "model": "four-parameter logistic",
+          "initial": "",
+          "confidence": 0.95,
+          "points": 200,
+          "spacing": "log",
+          "x_min": "",
+          "x_max": "",
+          "missing": "refuse"
+        },
+        "name": "Fit the dose-response curve",
+        "x": 1430,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "parameters",
+            "name": "Parameters",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "fit",
+            "name": "Fit",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "curve",
+            "name": "Curve",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "statistic.model",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "curve",
+        "kind": "plot.curve",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "x": "Dose_uM",
+          "value": "Viability",
+          "group": "",
+          "model": "four_pl",
+          "band": true,
+          "level": 0.95,
+          "log_x": true,
+          "points": true,
+          "missing": "refuse"
+        },
+        "name": "Dose-response curve",
+        "x": 1430,
+        "y": 993,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Rows with an x and a value"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 1880,
+        "y": 993,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-treated",
+        "from": "columns",
+        "to": "treated",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "treated-fit",
+        "from": "treated",
+        "to": "fit",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "treated-curve",
+        "from": "treated",
+        "to": "curve",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "curve-edit",
+        "from": "curve",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "Relative IC50 (this fit) is the dose halfway between the fitted bottom and top. An absolute IC50 (the dose giving 50 % of the vehicle) can differ when the curve does not reach 0 or 100 %: read the fitted ends before quoting either.",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your plate",
+        "description": "One row per well: its Type (blank, vehicle or treated), the dose and the signal.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "Only if your columns are not called Type, Dose_uM and Signal: write your name for each. Leave empty otherwise.",
+        "section": "columns"
+      },
+      {
+        "node": "treated",
+        "param": "blank",
+        "label": "Blank wells are called",
+        "description": "Wells without cells; their mean is taken off every well. Leave empty if your plate has none.",
+        "section": "normalize"
+      },
+      {
+        "node": "treated",
+        "param": "hundred",
+        "label": "Vehicle wells are called",
+        "description": "Cells with no drug: their mean becomes 100 %.",
+        "section": "normalize"
+      },
+      {
+        "node": "treated",
+        "param": "keep",
+        "label": "Dose-series wells are called",
+        "description": "The rows kept for the fit. Change it if your plate calls them something else.",
+        "section": "normalize"
+      },
+      {
+        "node": "fit",
+        "param": "model",
+        "label": "Curve",
+        "description": "Four-parameter logistic fits both ends of the curve (Bourn calls the response at zero dose bottom and the response at a very high dose top); Hill is the same shape with another name for the parameters. Labs differ on fixing the ends: this fits both.",
+        "section": "fit"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "Renames your columns to the names that the next steps expect. Check that each column is matched before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "normalize",
+          "title": "Normalize the response",
+          "description": "Subtracts the blank wells, then scales each well to the vehicle wells as 100%.",
+          "preview": {
+            "node": "treated",
+            "port": "table"
+          }
+        },
+        {
+          "id": "fit",
+          "title": "Fit the dose response",
+          "description": "Fits a four-parameter curve to the normalized response and reports the IC50.",
+          "preview": {
+            "node": "fit",
+            "port": "parameters"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Dose response and IC50",
+          "description": "Shows the final figure. Click any part of it to change its color, text or size, then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        },
+        {
+          "node": "treated",
+          "param": "blank",
+          "section": "normalize"
+        },
+        {
+          "node": "treated",
+          "param": "hundred",
+          "section": "normalize"
+        },
+        {
+          "node": "treated",
+          "param": "keep",
+          "section": "normalize"
+        },
+        {
+          "node": "fit",
+          "param": "model",
+          "section": "fit"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "sebaugh2011",
+        "item": {
+          "type": "article-journal",
+          "title": "Guidelines for accurate EC50/IC50 estimation",
+          "author": [
+            {
+              "family": "Sebaugh",
+              "given": "J. L."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2011
+              ]
+            ]
+          },
+          "container-title": "Pharmaceutical Statistics",
+          "DOI": "10.1002/pst.426",
+          "volume": "10",
+          "page": "128-134"
+        },
+        "nodes": [
+          "fit"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "edit": "調整圖表",
+        "read": "讀取培養盤資料",
+        "columns": "對應你的欄位名稱",
+        "treated": "換算為溶劑對照孔的百分比",
+        "fit": "擬合劑量反應曲線",
+        "curve": "劑量反應曲線"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的培養盤資料",
+          "description": "一孔一列：孔的類型（blank、vehicle 或 treated）、劑量與訊號值。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "只有在你的欄位名稱不是 Type、Dose_uM 與 Signal 時才需要填：為每個欄位寫上你的名稱。否則請留空。"
+        },
+        "treated:blank": {
+          "label": "空白孔的名稱",
+          "description": "沒有細胞的孔；每一孔都會扣除它們的平均值。若你的培養盤沒有空白孔，請留空。"
+        },
+        "treated:hundred": {
+          "label": "溶劑對照孔的名稱",
+          "description": "未加藥的細胞：它們的平均值定為 100 %。"
+        },
+        "treated:keep": {
+          "label": "劑量系列孔的名稱",
+          "description": "保留下來用於擬合的列。若你的培養盤用別的名稱，請在此修改。"
+        },
+        "fit:model": {
+          "label": "曲線",
+          "description": "四參數邏輯斯模型會同時擬合曲線兩端（Bourn 把零劑量時的反應稱為 bottom，極高劑量時的反應稱為 top）；Hill 是同一形狀、只是參數名稱不同。各實驗室對是否固定兩端看法不一：這裡兩端都擬合。"
+        }
+      },
+      "notes": {
+        "note-1": "相對 IC50（本擬合）是擬合出的 bottom 與 top 正中間對應的劑量。絕對 IC50（使反應為溶劑對照 50 % 的劑量）在曲線未達 0 或 100 % 時可能不同：引用任何一個之前，請先看擬合出的兩端。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "把你的欄位改成後續步驟需要的名稱。接受前請確認每個欄位都對應正確。"
+        },
+        "normalize": {
+          "title": "正規化反應值",
+          "description": "先扣除空白孔，再以溶劑對照孔為 100% 換算每一孔。"
+        },
+        "fit": {
+          "title": "擬合劑量反應曲線",
+          "description": "以四參數曲線擬合正規化後的反應值，並算出 IC50。"
+        },
+        "result": {
+          "title": "劑量反應與 IC50",
+          "description": "顯示最終圖表。點選圖表上的任何部分即可調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "plate.csv",
+      "path": "templates/dose-response-ic50/1.0.0/data/plate.csv",
+      "sha256": "0fed497b281b35886e919dff510bdbe7b377e472e1d2f1d22d423f983423f9d8",
+      "size": 584
+    }
+  ]
+}

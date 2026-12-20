@@ -1,0 +1,610 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "standard-curve",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "Standard curve and sample quantification (ELISA)",
+    "zh-TW": "標準曲線與樣本定量（ELISA）"
+  },
+  "summary": {
+    "en": "Reads unknown samples off a standard curve: fits a four-parameter logistic curve to the standards, draws it, reads each sample's concentration back from its OD, multiplies by its dilution and marks samples outside the standards.",
+    "zh-TW": "由標準曲線推算未知樣本濃度：以標準品擬合四參數邏輯曲線並繪圖，依各樣本的 OD 反推濃度，再乘以稀釋倍數，並標出超出標準品範圍的樣本。"
+  },
+  "goes_in": {
+    "en": "A plate: Type (standard or unknown), standard concentration, dilution factor and OD, one row per well.",
+    "zh-TW": "盤讀值表，每孔一列：類型（standard 或 unknown）、標準品濃度、稀釋倍數與 OD。"
+  },
+  "tags": [
+    "ELISA",
+    "standard curve",
+    "quantification"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "Concentrations",
+    "zh-TW": "濃度"
+  },
+  "card_tags": {
+    "en": [
+      "Curve fitting"
+    ],
+    "zh-TW": [
+      "曲線擬合"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:elisa.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "",
+          "infer_schema_rows": 100
+        },
+        "name": "Read the plate",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "quantify",
+        "kind": "statistic.quantify_standards",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "role": "Type",
+          "standard": "standard",
+          "concentration": "Conc_pg_mL",
+          "signal": "OD",
+          "model": "four-parameter logistic",
+          "dilution": "Dilution",
+          "confidence": 0.95
+        },
+        "name": "Quantify from the standards",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "samples",
+            "name": "Samples",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "parameters",
+            "name": "Parameters",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "fit",
+            "name": "Fit",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "standards",
+            "name": "Standards",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "curve",
+            "name": "Curve",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "statistic.model",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "curve",
+        "kind": "plot.curve",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "x": "Conc_pg_mL",
+          "value": "OD",
+          "group": "",
+          "model": "four_pl",
+          "band": true,
+          "level": 0.95,
+          "log_x": true,
+          "points": true,
+          "missing": "refuse"
+        },
+        "name": "Standard curve",
+        "x": 1430,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Rows with an x and a value"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 1880,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-quantify",
+        "from": "columns",
+        "to": "quantify",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "quantify-curve",
+        "from": "quantify",
+        "to": "curve",
+        "fromPort": "standards",
+        "toPort": "data"
+      },
+      {
+        "id": "curve-edit",
+        "from": "curve",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "Trust a sample only inside the range of the standards. The range column marks the others: 'above standards' or 'below standards' when it was read off the flat ends of the curve, where the value is not reliable (dilute and run it again, or report it as below the lowest standard), and 'above the curve' or 'below the curve' when its signal is past the curve's plateau: saturated, or not detected. For a linear assay (Bradford, BCA) choose the straight line as the curve, on the chart too, and a plain axis if a standard is 0.",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your plate",
+        "description": "One row per well: Type (standard or unknown), the standard's concentration, the sample's dilution factor and the OD.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "Only if your columns are not called Type, Conc_pg_mL, Dilution and OD: write your name for each. Leave empty otherwise.",
+        "section": "columns"
+      },
+      {
+        "node": "quantify",
+        "param": "standard",
+        "label": "Standards are called",
+        "description": "The Type of the wells that make the curve; every other row is a sample.",
+        "section": "quantify"
+      },
+      {
+        "node": "quantify",
+        "param": "model",
+        "label": "Curve",
+        "description": "Four-parameter logistic is the usual choice for an ELISA; a straight line suits a linear assay (Bradford, BCA).",
+        "section": "quantify"
+      },
+      {
+        "node": "curve",
+        "param": "log_x",
+        "label": "Log concentration axis",
+        "description": "On for a dilution series spread over decades (an ELISA). A log axis cannot show a standard at 0: turn it off when your standards include a 0 blank, as a Bradford or BCA series often does.",
+        "section": "result"
+      },
+      {
+        "node": "curve",
+        "param": "model",
+        "label": "Curve on the chart",
+        "description": "The same curve as above, so the chart shows the fit the samples were read from: four_pl for the logistic, linear for a straight line.",
+        "section": "result"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "Renames your columns to the names that the next steps expect. Check that each column is matched before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "quantify",
+          "title": "Calculate sample concentrations",
+          "description": "Fits a curve to the standards and reads the concentration of each sample from it.",
+          "preview": {
+            "node": "quantify",
+            "port": "samples"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Standard curve",
+          "description": "Shows the final figure. Click any part of it to change its color, text or size, then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        },
+        {
+          "node": "quantify",
+          "param": "standard",
+          "section": "quantify"
+        },
+        {
+          "node": "quantify",
+          "param": "model",
+          "section": "quantify"
+        },
+        {
+          "node": "curve",
+          "param": "log_x",
+          "section": "result"
+        },
+        {
+          "node": "curve",
+          "param": "model",
+          "section": "result"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "findlay2007",
+        "item": {
+          "type": "article-journal",
+          "title": "Appropriate calibration curve fitting in ligand binding assays",
+          "author": [
+            {
+              "family": "Findlay",
+              "given": "John W. A."
+            },
+            {
+              "family": "Dillard",
+              "given": "Robert F."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2007
+              ]
+            ]
+          },
+          "container-title": "The AAPS Journal",
+          "DOI": "10.1208/aapsj0902029",
+          "volume": "9",
+          "page": "E260-E267"
+        },
+        "nodes": [
+          "quantify"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "edit": "調整圖表",
+        "read": "讀取培養盤資料",
+        "columns": "對應你的欄位名稱",
+        "quantify": "由標準品定量",
+        "curve": "標準曲線"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的培養盤資料",
+          "description": "一孔一列：類型（standard 或 unknown）、標準品濃度、樣本稀釋倍數與 OD。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "只有在你的欄位名稱不是 Type、Conc_pg_mL、Dilution 與 OD 時才需要填：為每個欄位寫上你的名稱。否則請留空。"
+        },
+        "quantify:standard": {
+          "label": "標準品的名稱",
+          "description": "用來建立曲線的孔，其 Type 的名稱；其他每一列都是樣本。"
+        },
+        "quantify:model": {
+          "label": "曲線",
+          "description": "ELISA 通常用四參數邏輯斯模型；線性的檢測（Bradford、BCA）適合直線。"
+        },
+        "curve:model": {
+          "label": "圖上的曲線",
+          "description": "與上方相同的曲線，讓圖顯示讀出樣本所用的擬合：四參數邏輯斯選 four_pl，直線選 linear。"
+        },
+        "curve:log_x": {
+          "label": "濃度軸取對數",
+          "description": "稀釋系列橫跨好幾個數量級（例如 ELISA）時開啟。對數軸無法顯示濃度為 0 的標準品：若你的標準品含 0 的空白（Bradford 或 BCA 常見），請關閉。"
+        }
+      },
+      "notes": {
+        "note-1": "只相信標準品範圍內的樣本。range 欄會標出其他樣本：從曲線平坦兩端讀出的標示為「above standards」或「below standards」，其數值不可靠（請稀釋後重測，或報告為低於最低標準品）；訊號超出曲線平台的標示為「above the curve」或「below the curve」：即飽和或未偵測到。線性的檢測（Bradford、BCA）請選直線作為曲線，圖上的曲線也一樣；若有濃度為 0 的標準品，請改用一般座標軸。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "把你的欄位改成後續步驟需要的名稱。接受前請確認每個欄位都對應正確。"
+        },
+        "quantify": {
+          "title": "計算樣本濃度",
+          "description": "以標準品擬合曲線，再由曲線換算每個樣本的濃度。"
+        },
+        "result": {
+          "title": "標準曲線",
+          "description": "顯示最終圖表。點選圖表上的任何部分即可調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "elisa.csv",
+      "path": "templates/standard-curve/1.0.0/data/elisa.csv",
+      "sha256": "c431284b105db2ec026312bb364ea16bede817288dd1968b147a002a13455374",
+      "size": 711
+    }
+  ]
+}

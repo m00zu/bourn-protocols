@@ -1,0 +1,567 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "survival-km",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "Survival curves (Kaplan–Meier)",
+    "zh-TW": "存活曲線（Kaplan–Meier）"
+  },
+  "summary": {
+    "en": "Time to event with censoring: Kaplan–Meier curves per group, the log-rank test between them, and the survival plot with censored animals marked.",
+    "zh-TW": "含設限資料的事件時間分析：各組的 Kaplan–Meier 曲線、組間 log-rank 檢定，以及標出設限個體的存活曲線圖。"
+  },
+  "goes_in": {
+    "en": "A follow-up table: time, event (1) or censored (0), and group, one row per animal or patient.",
+    "zh-TW": "追蹤表，每隻動物或每位病人一列：時間、事件（1）或設限（0）與組別。"
+  },
+  "tags": [
+    "survival",
+    "Kaplan–Meier"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "Survival curves",
+    "zh-TW": "存活曲線"
+  },
+  "card_tags": {
+    "en": [
+      "Time-to-event and longitudinal data"
+    ],
+    "zh-TW": [
+      "存活與縱向資料"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:survival.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "",
+          "infer_schema_rows": 100
+        },
+        "name": "Read the follow-up table",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "survival",
+        "kind": "statistic.survival",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "time": "Days",
+          "event": "Event",
+          "group": "Group",
+          "pairs": [],
+          "correction": "holm",
+          "confidence": 0.95,
+          "missing": "refuse"
+        },
+        "name": "Kaplan–Meier and log-rank",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "curves",
+            "name": "Curves",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "logrank",
+            "name": "Log-rank",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "pairs",
+            "name": "Pairs",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "plot",
+        "kind": "plot.survival",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "time": "Days",
+          "event": "Event",
+          "group": "Group",
+          "band": false,
+          "censor_marks": true,
+          "show_p": true,
+          "missing": "refuse"
+        },
+        "name": "Survival curves",
+        "x": 980,
+        "y": 999,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Rows with a time and an event (1) or censoring (0)"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 1430,
+        "y": 999,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-survival",
+        "from": "columns",
+        "to": "survival",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "columns-plot",
+        "from": "columns",
+        "to": "plot",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "plot-edit",
+        "from": "plot",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "An animal still alive at the end, or lost earlier, counts as censored (Event 0): it adds to the curve until the day it left. The log-rank test compares the whole curves, not one time point.",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your follow-up table",
+        "description": "One row per animal or patient: the time followed, whether the event happened (1) or the follow-up ended first (0), and the group.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "Only if your columns are not called Days, Event and Group: write your name for each. Leave empty otherwise.",
+        "section": "columns"
+      },
+      {
+        "node": "survival",
+        "param": "correction",
+        "label": "Correction for several pairs",
+        "description": "Only matters with three or more groups.",
+        "section": "test"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "Renames your columns to the names that the next steps expect. Check that each column is matched before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "test",
+          "title": "Compare survival",
+          "description": "Estimates survival over time for each group (Kaplan–Meier) and tests whether the groups differ (log-rank).",
+          "preview": {
+            "node": "survival",
+            "port": "logrank"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Survival curves",
+          "description": "Shows the final figure. Click any part of it to change its color, text or size, then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        },
+        {
+          "node": "survival",
+          "param": "correction",
+          "section": "test"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "kaplan1958",
+        "item": {
+          "type": "article-journal",
+          "title": "Nonparametric estimation from incomplete observations",
+          "author": [
+            {
+              "family": "Kaplan",
+              "given": "E. L."
+            },
+            {
+              "family": "Meier",
+              "given": "Paul"
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                1958
+              ]
+            ]
+          },
+          "container-title": "Journal of the American Statistical Association",
+          "DOI": "10.1080/01621459.1958.10501452",
+          "volume": "53",
+          "page": "457-481"
+        },
+        "nodes": [
+          "survival",
+          "plot"
+        ]
+      },
+      {
+        "key": "bland2004",
+        "item": {
+          "type": "article-journal",
+          "title": "The logrank test",
+          "author": [
+            {
+              "family": "Bland",
+              "given": "J. M."
+            },
+            {
+              "family": "Altman",
+              "given": "D. G."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2004
+              ]
+            ]
+          },
+          "container-title": "BMJ",
+          "DOI": "10.1136/bmj.328.7447.1073",
+          "volume": "328",
+          "page": "1073"
+        },
+        "nodes": [
+          "survival"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "edit": "調整圖表",
+        "read": "讀取追蹤資料",
+        "columns": "對應你的欄位名稱",
+        "survival": "Kaplan–Meier 與 log-rank 檢定",
+        "plot": "存活曲線"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的追蹤資料",
+          "description": "每隻動物或每位病人一列：追蹤時間、事件是否發生（1）或追蹤先結束（0），以及組別。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "只有在你的欄位名稱不是 Days、Event 與 Group 時才需要填：為每個欄位寫上你的名稱。否則請留空。"
+        },
+        "survival:correction": {
+          "label": "多組比較的校正",
+          "description": "只有三組以上時才有影響。"
+        }
+      },
+      "notes": {
+        "note-1": "到最後仍存活或中途失去追蹤的動物算作設限（Event 0）：它在離開那天之前都計入曲線。log-rank 檢定比較的是整條曲線，而不是某一個時間點。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "把你的欄位改成後續步驟需要的名稱。接受前請確認每個欄位都對應正確。"
+        },
+        "test": {
+          "title": "比較存活率",
+          "description": "以 Kaplan–Meier 法估計各組的存活率，並以 log-rank 檢定各組是否有差異。"
+        },
+        "result": {
+          "title": "存活曲線",
+          "description": "顯示最終圖表。點選圖表上的任何部分即可調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "survival.csv",
+      "path": "templates/survival-km/1.0.0/data/survival.csv",
+      "sha256": "1ac8e0b5b12e84ce7b8b0d22892485f2d9e601daf57132e37de921ebde44c9ae",
+      "size": 728
+    }
+  ]
+}
