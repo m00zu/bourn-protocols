@@ -1,0 +1,25 @@
+Factor A,Factor B,Value
+WT,Vehicle,96.1
+WT,Vehicle,99.0
+WT,Vehicle,110.0
+WT,Vehicle,104.0
+WT,Vehicle,90.2
+WT,Vehicle,100.0
+WT,Drug,81.3
+WT,Drug,85.9
+WT,Drug,75.4
+WT,Drug,86.5
+WT,Drug,86.4
+WT,Drug,94.5
+KO,Vehicle,101.9
+KO,Vehicle,103.1
+KO,Vehicle,91.0
+KO,Vehicle,113.5
+KO,Vehicle,88.5
+KO,Vehicle,106.6
+KO,Drug,48.0
+KO,Drug,44.7
+KO,Drug,46.1
+KO,Drug,46.0
+KO,Drug,52.3
+KO,Drug,49.3

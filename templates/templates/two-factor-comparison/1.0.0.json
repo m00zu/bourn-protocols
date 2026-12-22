@@ -1,0 +1,779 @@
+{
+  "format": "bourn-workflow-template.v1",
+  "catalogue": {
+    "id": "two-factor-comparison",
+    "version": "1.0.0"
+  },
+  "title": {
+    "en": "Compare groups with two factors",
+    "zh-TW": "比較組別（兩個因子）"
+  },
+  "summary": {
+    "en": "For samples that differ in two ways, such as genotype and treatment: a two-way ANOVA with the interaction, comparisons within each condition, and a bar plot with every measurement.",
+    "zh-TW": "適用於有兩種差異的樣本，例如基因型與處理：含交互作用的雙因子變異數分析、各條件下的比較，以及畫出每筆測量的長條圖。"
+  },
+  "goes_in": {
+    "en": "A table with two group columns and a value column, one row per measurement.",
+    "zh-TW": "含兩個組別欄與一個數值欄的表格，每筆測量一列。"
+  },
+  "tags": [
+    "statistics",
+    "figure"
+  ],
+  "licence": "CC0",
+  "languages": [
+    "en",
+    "zh-TW"
+  ],
+  "machine_languages": [
+    "zh-TW"
+  ],
+  "result": {
+    "en": "Factor effects",
+    "zh-TW": "雙因子差異"
+  },
+  "card_tags": {
+    "en": [
+      "Group comparisons"
+    ],
+    "zh-TW": [
+      "組間比較"
+    ]
+  },
+  "plugins": [
+    {
+      "id": "bourn.plot",
+      "line": "0.8"
+    },
+    {
+      "id": "bourn.statistic",
+      "line": "1.6"
+    },
+    {
+      "id": "bourn.table",
+      "line": "1.5"
+    }
+  ],
+  "graph": {
+    "execution": "scientific",
+    "nodes": [
+      {
+        "id": "read",
+        "kind": "table.read",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "path": "workspace:two-factors.csv",
+          "separator": ",",
+          "has_header": true,
+          "skip_rows": 0,
+          "null_values": "",
+          "infer_schema_rows": 100
+        },
+        "name": "Read your table",
+        "x": 80,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "The table as read."
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "columns",
+        "kind": "table.rename_columns",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "mapping": {}
+        },
+        "name": "Match your column names",
+        "x": 530,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "complete",
+        "kind": "table.fill_missing",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.table",
+          "version": "1.5.0"
+        },
+        "params": {
+          "columns": "Factor A, Factor B, Value",
+          "missing": "both",
+          "mode": "drop rows",
+          "value": "0"
+        },
+        "name": "Leave out incomplete rows",
+        "x": 980,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "table",
+            "name": "table",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "table",
+        "revision": 0
+      },
+      {
+        "id": "anova",
+        "kind": "statistic.anova_two_way",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "value": "Value",
+          "factor_a": "Factor A",
+          "factor_b": "Factor B",
+          "type": "II",
+          "scale": "raw",
+          "missing": "refuse"
+        },
+        "name": "Two-way ANOVA",
+        "x": 1430,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "Data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "anova",
+            "name": "ANOVA",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "cells",
+            "name": "Cells",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "statistic.model",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "compare",
+        "kind": "statistic.two_way_comparisons",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.statistic",
+          "version": "1.6.2"
+        },
+        "params": {
+          "compare": "A within B",
+          "mode": "vs reference",
+          "pairs": [],
+          "error": "pooled",
+          "correction": "holm-sidak",
+          "confidence": 0.95
+        },
+        "name": "Two-way comparisons",
+        "x": 1880,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "statistic.model",
+        "inputs": [
+          {
+            "id": "model",
+            "name": "Model",
+            "type": "statistic.model",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "simple_effects",
+            "name": "Simple effects",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          },
+          {
+            "id": "interaction",
+            "name": "Interaction",
+            "type": "statistic.result",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "output": "statistic.result",
+        "revision": 0
+      },
+      {
+        "id": "bar",
+        "kind": "plot.bar",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "layout": "group column",
+          "group": "Factor A",
+          "value": "Value",
+          "columns": "",
+          "groups": "",
+          "cluster": "Factor B",
+          "error": "sd",
+          "ci_level": 0.95,
+          "points": true,
+          "seed": 0,
+          "labels": "stars",
+          "show_ns": false,
+          "missing": "refuse"
+        },
+        "name": "Bar plot",
+        "x": 2330,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": false,
+        "preview": true,
+        "input": "table",
+        "inputs": [
+          {
+            "id": "data",
+            "name": "data",
+            "type": "table",
+            "required": true,
+            "multi": false,
+            "description": "Values to summarise and draw"
+          },
+          {
+            "id": "comparisons",
+            "name": "comparisons",
+            "type": "statistic.result",
+            "required": false,
+            "multi": false,
+            "description": "Pairwise comparisons for brackets"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Figure document"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      },
+      {
+        "id": "edit",
+        "kind": "plot.edit",
+        "version": "1",
+        "plugin": {
+          "id": "bourn.plot",
+          "version": "0.8.3"
+        },
+        "params": {
+          "edits": [],
+          "template": ""
+        },
+        "name": "Adjust the figure",
+        "x": 2780,
+        "y": 334,
+        "width": 320,
+        "height": 292,
+        "status": "dirty",
+        "value": 0,
+        "live": false,
+        "reviewRequired": true,
+        "preview": true,
+        "input": "data.figure",
+        "inputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": ""
+          }
+        ],
+        "outputs": [
+          {
+            "id": "figure",
+            "name": "figure",
+            "type": "data.figure",
+            "required": true,
+            "multi": false,
+            "description": "Edited figure"
+          }
+        ],
+        "output": "data.figure",
+        "revision": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "read-columns",
+        "from": "read",
+        "to": "columns",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "columns-complete",
+        "from": "columns",
+        "to": "complete",
+        "fromPort": "table",
+        "toPort": "table"
+      },
+      {
+        "id": "complete-anova",
+        "from": "complete",
+        "to": "anova",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "anova-compare",
+        "from": "anova",
+        "to": "compare",
+        "fromPort": "model",
+        "toPort": "model"
+      },
+      {
+        "id": "complete-bar",
+        "from": "complete",
+        "to": "bar",
+        "fromPort": "table",
+        "toPort": "data"
+      },
+      {
+        "id": "compare-bar",
+        "from": "compare",
+        "to": "bar",
+        "fromPort": "simple_effects",
+        "toPort": "comparisons"
+      },
+      {
+        "id": "bar-edit",
+        "from": "bar",
+        "to": "edit",
+        "fromPort": "figure",
+        "toPort": "figure"
+      }
+    ],
+    "groups": [],
+    "regions": [],
+    "notes": [
+      {
+        "id": "note-1",
+        "color": "yellow",
+        "text": "A drug that works in one genotype and not in the other does not by itself show that the genotypes respond differently. The interaction tests that difference directly (Nieuwenhuis et al.): read it before the pairs. Each row must be an independent sample. Repeated wells of one sample are averaged first.",
+        "x": 80,
+        "y": 120,
+        "width": 560,
+        "height": 154,
+        "fontSize": 12,
+        "opacity": 1
+      }
+    ],
+    "setup": [
+      {
+        "node": "read",
+        "param": "path",
+        "label": "Your data",
+        "description": "A table with one row per measurement: two columns that say what differs, and a value column.",
+        "section": "input"
+      },
+      {
+        "node": "columns",
+        "param": "mapping",
+        "label": "Your column names",
+        "description": "The next steps read Factor A, Factor B and Value. Factor A is what you compare (for example genotype), Factor B is the condition you compare it in (for example treatment).",
+        "section": "columns"
+      },
+      {
+        "node": "anova",
+        "param": "scale",
+        "label": "Differences or ratios",
+        "description": "Raw compares differences between means. Log compares ratios, for values above 0 whose effects multiply, such as viability or expression.",
+        "section": "test"
+      },
+      {
+        "node": "compare",
+        "param": "mode",
+        "label": "Which pairs",
+        "description": "Each level of Factor A against the first one, all pairs, or pairs you choose.",
+        "section": "pairs"
+      },
+      {
+        "node": "compare",
+        "param": "pairs",
+        "label": "Pairs",
+        "description": "Choose the reference here. Blank uses the first level in your table.",
+        "section": "pairs"
+      }
+    ],
+    "formLayout": {
+      "version": 1,
+      "sections": [
+        {
+          "id": "input",
+          "title": "Select a data table",
+          "description": "Reads your table. Choose your own file here, or keep the example.",
+          "preview": {
+            "node": "read",
+            "port": "table"
+          }
+        },
+        {
+          "id": "columns",
+          "title": "Match columns",
+          "description": "The next steps read three columns: Factor A, Factor B and Value. Choose your column for each before you accept.",
+          "preview": {
+            "node": "columns",
+            "port": "table"
+          }
+        },
+        {
+          "id": "complete",
+          "title": "Leave out incomplete rows",
+          "description": "Leaves out rows with no factor or no value, such as the blank wells of a plate. If a measured sample is missing here, check your data first.",
+          "preview": {
+            "node": "complete",
+            "port": "table"
+          }
+        },
+        {
+          "id": "test",
+          "title": "Test both factors",
+          "description": "Tests each factor and their interaction with a two-way ANOVA. The interaction says whether the effect of one factor depends on the other.",
+          "preview": {
+            "node": "anova",
+            "port": "anova"
+          }
+        },
+        {
+          "id": "pairs",
+          "title": "Compare within each condition",
+          "description": "Compares the levels of Factor A within each level of Factor B.",
+          "preview": {
+            "node": "compare",
+            "port": "simple_effects"
+          }
+        },
+        {
+          "id": "result",
+          "title": "Two-factor comparison plot",
+          "description": "Shows the final figure. Click an axis title to name what you measured, or any other part to change its color, text or size. Then accept.",
+          "preview": {
+            "node": "edit",
+            "port": "figure"
+          },
+          "editors": [
+            "edit"
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "node": "read",
+          "param": "path",
+          "section": "input"
+        },
+        {
+          "node": "columns",
+          "param": "mapping",
+          "section": "columns"
+        },
+        {
+          "node": "anova",
+          "param": "scale",
+          "section": "test"
+        },
+        {
+          "node": "compare",
+          "param": "mode",
+          "section": "pairs"
+        },
+        {
+          "node": "compare",
+          "param": "pairs",
+          "section": "pairs"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "nieuwenhuis2011",
+        "item": {
+          "type": "article-journal",
+          "title": "Erroneous analyses of interactions in neuroscience: a problem of significance",
+          "author": [
+            {
+              "family": "Nieuwenhuis",
+              "given": "Sander"
+            },
+            {
+              "family": "Forstmann",
+              "given": "Birte U"
+            },
+            {
+              "family": "Wagenmakers",
+              "given": "Eric-Jan"
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2011
+              ]
+            ]
+          },
+          "container-title": "Nature Neuroscience",
+          "DOI": "10.1038/nn.2886",
+          "volume": "14",
+          "page": "1105-1107"
+        },
+        "nodes": [
+          "anova",
+          "compare"
+        ]
+      },
+      {
+        "key": "weissgerber2015",
+        "item": {
+          "type": "article-journal",
+          "title": "Beyond bar and line graphs: time for a new data presentation paradigm",
+          "author": [
+            {
+              "family": "Weissgerber",
+              "given": "Tracey L."
+            },
+            {
+              "family": "Milic",
+              "given": "Natasa M."
+            },
+            {
+              "family": "Winham",
+              "given": "Stacey J."
+            },
+            {
+              "family": "Garovic",
+              "given": "Vesna D."
+            }
+          ],
+          "issued": {
+            "date-parts": [
+              [
+                2015
+              ]
+            ]
+          },
+          "container-title": "PLoS Biology",
+          "DOI": "10.1371/journal.pbio.1002128",
+          "volume": "13",
+          "page": "e1002128"
+        },
+        "nodes": [
+          "bar"
+        ]
+      }
+    ]
+  },
+  "text": {
+    "zh-TW": {
+      "nodes": {
+        "read": "讀取你的表格",
+        "columns": "對應你的欄位名稱",
+        "complete": "排除不完整的資料列",
+        "anova": "雙因子變異數分析",
+        "compare": "雙因子比較",
+        "bar": "長條圖",
+        "edit": "調整圖表"
+      },
+      "setup": {
+        "read:path": {
+          "label": "你的資料",
+          "description": "每筆測量一列的表格：兩個說明差異的欄位，以及一個數值欄位。"
+        },
+        "columns:mapping": {
+          "label": "你的欄位名稱",
+          "description": "後續步驟會讀取 Factor A、Factor B 與 Value。Factor A 是你要比較的項目（例如基因型），Factor B 是比較時所處的條件（例如處理）。"
+        },
+        "anova:scale": {
+          "label": "差值或比值",
+          "description": "raw 比較平均值的差；log 比較比值，適合大於 0 且效應相乘的數值，例如存活率或表現量。"
+        },
+        "compare:mode": {
+          "label": "比較哪些組",
+          "description": "將 Factor A 的每個組別與第一個組別比較、比較所有配對，或自行選擇配對。"
+        },
+        "compare:pairs": {
+          "label": "配對",
+          "description": "在這裡選擇對照組。留空則使用表格中的第一個組別。"
+        }
+      },
+      "notes": {
+        "note-1": "藥物在一種基因型有效、在另一種無效，並不足以說明兩種基因型的反應不同。交互作用會直接檢定這個差異（Nieuwenhuis 等人）：請先看交互作用，再看各組配對。每一列必須是獨立的樣本；同一個樣本的重複孔請先取平均。"
+      },
+      "sections": {
+        "input": {
+          "title": "選擇資料表",
+          "description": "讀取你的資料表。在這裡選擇你自己的檔案，或保留範例。"
+        },
+        "columns": {
+          "title": "對應欄位",
+          "description": "後續步驟會讀取三個欄位：Factor A、Factor B 與 Value。接受前請為每個欄位選擇你的欄位。"
+        },
+        "complete": {
+          "title": "排除不完整的資料列",
+          "description": "排除缺少因子或數值的資料列，例如盤上的空白孔。如果有測量過的樣本在這裡消失，請先檢查你的資料。"
+        },
+        "test": {
+          "title": "檢定兩個因子",
+          "description": "以雙因子變異數分析檢定每個因子及其交互作用。交互作用說明一個因子的效應是否取決於另一個因子。"
+        },
+        "pairs": {
+          "title": "在各條件下比較",
+          "description": "在 Factor B 的每個條件下，比較 Factor A 的各組。"
+        },
+        "result": {
+          "title": "雙因子比較圖",
+          "description": "顯示最終圖表。點選座標軸標題即可寫上你測量的項目，或點選其他部分調整顏色、文字或大小，完成後接受。"
+        }
+      }
+    }
+  },
+  "data": [
+    {
+      "licence": "CC0",
+      "credit": "Synthetic example data from make_data.py in this template (CC0)",
+      "fields": [
+        {
+          "node": "read",
+          "param": "path"
+        }
+      ],
+      "name": "two-factors.csv",
+      "path": "templates/two-factor-comparison/1.0.0/data/two-factors.csv",
+      "sha256": "e4b777cbafdbe7a054472d9dbc424c821d9b14c3651d495635aa9d976b9bd1ab",
+      "size": 379
+    }
+  ]
+}

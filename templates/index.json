@@ -162,6 +162,18 @@
             "zh-TW": "首次發佈。"
           },
           "min_bourn": "0.5.0"
+        },
+        {
+          "version": "1.1.0",
+          "path": "templates/group-comparison/1.1.0.json",
+          "sha256": "5e5dfa630d3b48d7788b5d4684b2e9b94ce10b11e90147856469e87f067a56c5",
+          "size": 23440,
+          "released": "2026-12-22",
+          "notes": {
+            "en": "Rows with no group or no value, such as blank wells, are left out in a step of their own. The form asks for your columns by name.",
+            "zh-TW": "沒有組別或數值的資料列（例如空白孔）會在獨立的步驟中排除。表單會依名稱詢問你的欄位。"
+          },
+          "min_bourn": "0.5.0"
         }
       ]
     },
@@ -484,6 +496,60 @@
           "sha256": "cbd82b4227ad1f43555b7cb7b0b9e94035e60fd2c50d87d15e3d646a9051e53b",
           "size": 22389,
           "released": "2026-12-20",
+          "notes": {
+            "en": "First release.",
+            "zh-TW": "首次發佈。"
+          },
+          "min_bourn": "0.5.0"
+        }
+      ]
+    },
+    "two-factor-comparison": {
+      "title": {
+        "en": "Compare groups with two factors",
+        "zh-TW": "比較組別（兩個因子）"
+      },
+      "summary": {
+        "en": "For samples that differ in two ways, such as genotype and treatment: a two-way ANOVA with the interaction, comparisons within each condition, and a bar plot with every measurement.",
+        "zh-TW": "適用於有兩種差異的樣本，例如基因型與處理：含交互作用的雙因子變異數分析、各條件下的比較，以及畫出每筆測量的長條圖。"
+      },
+      "goes_in": {
+        "en": "A table with two group columns and a value column, one row per measurement.",
+        "zh-TW": "含兩個組別欄與一個數值欄的表格，每筆測量一列。"
+      },
+      "tags": [
+        "statistics",
+        "figure"
+      ],
+      "licence": "CC0",
+      "languages": [
+        "en",
+        "zh-TW"
+      ],
+      "machine_languages": [
+        "zh-TW"
+      ],
+      "plugins": [
+        {
+          "id": "bourn.plot",
+          "line": "0.8"
+        },
+        {
+          "id": "bourn.statistic",
+          "line": "1.6"
+        },
+        {
+          "id": "bourn.table",
+          "line": "1.5"
+        }
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "path": "templates/two-factor-comparison/1.0.0.json",
+          "sha256": "bbac00ce798122a00738133e0c5ece16842bdd26c2827eccf6a72946e1cba1a5",
+          "size": 21487,
+          "released": "2026-12-22",
           "notes": {
             "en": "First release.",
             "zh-TW": "首次發佈。"
